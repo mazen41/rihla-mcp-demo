@@ -30,11 +30,14 @@ item is submitted twice.
 ## Run it
 
 ```bash
-cd server && npm install && npm start        # http://localhost:4000, MCP at /api/mcp
-cd web && npm install && npm run build       # builds web/dist, which the server serves
-# or, for development with hot reload:
-cd web && npm run dev                        # http://localhost:5173, proxies /api to :4000
+npm install            # server dependencies (Express, the MCP SDK, zod)
+npm run build          # builds the React app into web/dist
+npm start              # http://localhost:4000, MCP at /api/mcp
 ```
+
+For development with hot reload, run `npm start` in one terminal and
+`npm --prefix web install && npm --prefix web run dev` in another: the page then
+runs on http://localhost:5173 and proxies `/api` to the Node server on 4000.
 
 Open the page in Chrome with the AI Wallet extension installed (or sign in with OpenRouter), press
 **Connect**, and ask:
@@ -50,7 +53,7 @@ inside the return window), `RS-10490` / sara@example.com (processing).
 ## Test
 
 ```bash
-cd server && npm test
+npm test
 ```
 
 The tests start the real server, connect a real MCP client to `POST /api/mcp`, list the tools, call
@@ -64,17 +67,22 @@ One Node process serves both the built page and the MCP endpoint, so the chat ca
 its own origin and needs no CORS setup.
 
 ```bash
-npm --prefix web ci && npm --prefix web run build
-npm --prefix server ci --omit=dev && PORT=8080 node server/src/index.js
+npm ci && npm run build && PORT=8080 npm start
 ```
 
-Any host that runs Node 20 or later works (Railway, Render, Fly.io, a VPS behind nginx). If the page
-and the MCP server are on different origins, set `ALLOWED_ORIGINS` to the page's origin and point the
-chat at the server with `<AiChatInline mcp="https://tools.example.com/api/mcp" …>`.
+Any host that runs Node 20 or later works (Railway, Render, Fly.io, a VPS behind nginx).
+
+**Vercel:** `vercel.json` builds the React app into `web/dist` and `api/mcp.js` serves the same MCP
+server as a function, so `vercel --prod` deploys the page and the tools together with no extra
+configuration. If the page and the MCP server are on different origins, set `ALLOWED_ORIGINS` to the
+page's origin and point the chat at the server with `<AiChatInline mcp="https://tools.example.com/api/mcp" …>`.
 
 ## Layout
 
 ```
+api/mcp.js                  the same MCP server as a Vercel function
+vercel.json                 build the React app, serve api/mcp.js
+package.json                server dependencies
 server/
   src/index.js              Express host: POST /api/mcp, store endpoints, static page
   src/mcp/rihlaServer.js    the MCP server and its five tools
