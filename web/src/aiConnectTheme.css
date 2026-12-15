@@ -1,0 +1,16 @@
+/* The AI Connect window in Rihla Supply's palette.
+   The tokens come from @tensorpass/aiconnect-design and this file is imported
+   after @tensorpass/aiconnect-react/styles.css, so these values win. */
+:root {
+  --aic-font: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --aic-ink: #1d2421;
+  --aic-muted: #5c6b63;
+  --aic-surface: #fffdf8;
+  --aic-ground: #f2efe6;
+  --aic-border: #ded7c7;
+  --aic-accent: #2f5d4a;
+  --aic-accent-ink: #ffffff;
+  --aic-danger: #a63a2a;
+  --aic-radius: 18px;
+  --aic-width: 400px;
+}
